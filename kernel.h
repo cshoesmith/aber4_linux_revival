@@ -12,6 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
+#include <time.h>
 #include <ctype.h>
 #include "levels.h"
 
@@ -292,3 +293,19 @@ EXTERN int	userid;		/* UserID of the game player		*/
 EXTERN int	ublock[16 * (MAX_CHARS + 1)];
 EXTERN int	verbcode;
 EXTERN Boolean	zapped;		/* Player dead, no save flag		*/
+
+/* 64-bit pointer-returning and variadic prototypes shared across all modules */
+char *sdesc(int room);
+char *ldesc(int room);
+char *pname(int);
+char *oname(int);
+char *lowercase(char *str);
+char *uppercase(char *str);
+char *salt(void);
+char *markpos(void);
+int *xmalloc(int i);
+FILE *openlock(char *file, char *perm);
+FILE *openworld(void);
+FILE *opensnoop(char *, char *);
+void bprintf(char *format, ...);
+void mudlog(char *format, ...);

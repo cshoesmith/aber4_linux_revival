@@ -18,7 +18,7 @@ void
 frobnicate ()
 {
   int x;
-  char ary[128], bf1[8], bf2[8], bf3[8];
+  char ary[128], bf1[16], bf2[16], bf3[16];
 
   if (plev(mynum) < LVL_ARCHWIZARD)
     {
@@ -78,7 +78,7 @@ frobinfile ()
 {
   PERSONA x;
   char ary[128];
-  char bf1[8], bf2[8], bf3[8];
+  char bf1[16], bf2[16], bf3[16];
 
   if (findpers(wordbuf, &x) == 0)
     {

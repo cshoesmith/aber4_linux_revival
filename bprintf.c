@@ -477,16 +477,30 @@ setname(int x)
 }
 
 void
-bprintf(char *format, char *a1, char *a2, char *a3, char *a4, char *a5,
-	char *a6, char *a7, char *a8, char *a9)
+bprintf(char *format, ...)
 {
-  register int len;
+  va_list ap;
+  int len;
+  int avail;
 
   if (!sysbuf)
     makebfr();
 
-  sprintf(bufptr, format, a1, a2, a3, a4, a5, a6, a7, a8, a9);
-  len = strlen(bufptr);
+  avail = (SYSBUFSIZE + BUFSIZ) - buflen;
+  if (avail <= 1) {
+    pbfr();
+    avail = (SYSBUFSIZE + BUFSIZ) - buflen;
+  }
+
+  va_start(ap, format);
+  len = vsnprintf(bufptr, (size_t)avail, format, ap);
+  va_end(ap);
+
+  if (len < 0)
+    return;
+  if (len >= avail)
+    len = avail - 1;
+
   buflen += len;
   if (buflen >= SYSBUFSIZE)
     pbfr();

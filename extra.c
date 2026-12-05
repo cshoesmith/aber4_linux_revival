@@ -1,5 +1,6 @@
 #include "kernel.h"
 #include "locdir.h"
+#include "loctable.h"
 #include "key.h"
 #include "macros.h"
 #include "objects.h"

@@ -9,4 +9,4 @@ void viewsnoop();
 void snoop_off();
 void setname(int);
 void dcprnt(char *, FILE *);
-void bprintf();
+void bprintf(char *format, ...);
