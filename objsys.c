@@ -740,7 +740,7 @@ savelevel (int l, char *title)
 
   /* Save new title */
   fprintf(np, "%0d:%s\n", l, title);
-  if (l < u.level)
+  if (ptr != NULL && l < u.level)
     fputs(l2, np);
   u.level = l;
 
@@ -748,9 +748,9 @@ savelevel (int l, char *title)
   while (fgets(line, sizeof line, fp))
     fputs(line, np);
   fclose(fp);
-  unlink(fp);
-  rename(LEVEL_SCRATCH, LEVEL_FILE);
   closelock(np);
+  unlink(LEVEL_FILE);
+  rename(LEVEL_SCRATCH, LEVEL_FILE);
 }
 
 void unpack (char *line)
