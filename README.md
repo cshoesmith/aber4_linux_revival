@@ -66,7 +66,7 @@ To stop the server:
   ```bash
   ./abermud
   ```
-- Log in as `Root` on a fresh install to claim the built-in God account (level `68001`), or pick any name to start as a mortal.
+- Log in as `Root` on a fresh install to claim the built-in Arch-Wizard admin account (level `10001`), or pick any name to start as a mortal. (God-level `>= 68000` characters are intended to be promoted locally on the host by the server owner.)
 
 ---
 

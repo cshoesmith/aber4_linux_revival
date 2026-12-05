@@ -195,8 +195,8 @@ static void make_uaf(int argc, char *argv[])
   F = Do_fopen(argc == 2 ? argv[1]: UAF_RAND,"w");
 
   memset(&P, 0, sizeof(P));
-  P.p_sex = htonl((1 << 2) | (1 << 22)); /* PFL_PflagEdit | PFL_ChangeTitle */
-  P.p_level = htonl(LVL_GOD + 1);
+  P.p_sex = htonl(0);
+  P.p_level = htonl(10001);
   P.p_score = htonl(150000);
   P.p_strength = htonl(58040);
   (void)strcpy(P.p_name, "Root");
