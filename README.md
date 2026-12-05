@@ -73,6 +73,7 @@ To stop the server:
 ## 2026 Linux/WSL2 Revival Changes
 - Replaced obsolete `<sgtty.h>` with POSIX `<termios.h>` in `key.c`.
 - Added RFC 854 Telnet negotiation (`IAC WILL ECHO`, `IAC WILL SGA`), full `IAC` option/subnegotiation parsing, proper Backspace erase (`\b \b`), and automatic hidden password prompts on socket connections.
+- Added bash-style in-game command history (Up/Down arrows and `Ctrl+P`/`Ctrl+N`, 50-command ring buffer with draft preservation and editable recall, excluding passwords/menus) in `key.c`.
 - Translated `\n` to `\r\n` automatically for socket output in `bprintf.c` (`kiputs`) so Windows `telnet` and strict Telnet clients render cleanly.
 - Fixed `abermudd.c` for modern 64-bit Linux: `struct timeval` for `select()`, `setsid()` + `SIGHUP` ignore, `waitpid()`, and closing the listening socket in forked child processes so active sessions never block restarts.
 - Fixed `generate.c` (`htonl()` byte order for `uaf_rand`, `shimge[4] = MAX_USERS` in `world_file`, and `static` buffer in `flags()`), `convertloc.c` string escaping, and GNU `awk` syntax across `*flag*.h.awk`.

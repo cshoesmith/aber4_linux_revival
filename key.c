@@ -19,6 +19,53 @@ static int key_last_cr = 0;
 static int telnet_inited = 0;
 int key_echo = False;
 
+#define HIST_MAX  50
+#define HIST_LINE 256
+static char hist_buf[HIST_MAX][HIST_LINE];
+static int hist_count = 0;
+
+static void hist_add(const char *cmd)
+{
+  const char *p = cmd;
+  int i;
+
+  if (!cmd || !*cmd)
+    return;
+  while (*p == ' ' || *p == '\t')
+    p++;
+  if (!*p)
+    return;
+  if (hist_count > 0 && strcmp(hist_buf[hist_count - 1], cmd) == 0)
+    return;
+  if (hist_count >= HIST_MAX) {
+    for (i = 1; i < HIST_MAX; i++)
+      strcpy(hist_buf[i - 1], hist_buf[i]);
+    hist_count = HIST_MAX - 1;
+  }
+  strncpy(hist_buf[hist_count], cmd, HIST_LINE - 1);
+  hist_buf[hist_count][HIST_LINE - 1] = '\0';
+  hist_count++;
+}
+
+static void key_replace_line(int *len_cur, int len_max, const char *text)
+{
+  int tmp;
+  int n;
+
+  if (key_echo) {
+    for (tmp = *len_cur; tmp > 0; tmp--)
+      dcprnt("\b \b", stdout);
+  }
+  n = (int)strlen(text);
+  if (n > len_max)
+    n = len_max;
+  memcpy(key_buff, text, (size_t)n);
+  key_buff[n] = '\0';
+  *len_cur = n;
+  if (key_echo && n > 0)
+    dcprnt(key_buff, stdout);
+}
+
 static int is_net_socket(void)
 {
   struct sockaddr sa;
@@ -104,7 +151,11 @@ void
 key_input (char *ppt, int len_max)
 {
   int len_cur, x, tmp;
+  int use_hist = (iamon && key_echo && len_max >= 20);
+  int hist_pos = hist_count;
+  char hist_draft[HIST_LINE];
 
+  hist_draft[0] = '\0';
   bflush();
   key_mode = True;
   pr_bf = ppt;
@@ -141,6 +192,8 @@ key_input (char *ppt, int len_max)
 
       /* SOCKET HACK: handle \r\n, \r\0 (RFC 854 telnet CR), and bare \n */
       case '\r':
+	if (use_hist && key_buff[0] != '\0')
+	  hist_add(key_buff);
 	if (key_echo)
 	  {
 	    dcprnt("\n", stdout);
@@ -157,6 +210,8 @@ key_input (char *ppt, int len_max)
 	    key_last_cr = 0;
 	    continue;
 	  }
+	if (use_hist && key_buff[0] != '\0')
+	  hist_add(key_buff);
 	if (key_echo)
 	  {
 	    dcprnt("\n", stdout);
@@ -170,12 +225,83 @@ key_input (char *ppt, int len_max)
 #endif
 	return;
 
+      case 'P' & 0x1F:
+	key_last_cr = 0;
+	if (use_hist && hist_count > 0 && hist_pos > 0)
+	  {
+	    if (hist_pos == hist_count)
+	      {
+		strncpy(hist_draft, key_buff, HIST_LINE - 1);
+		hist_draft[HIST_LINE - 1] = '\0';
+	      }
+	    hist_pos--;
+	    key_replace_line(&len_cur, len_max, hist_buf[hist_pos]);
+	  }
+	continue;
+
+      case 'N' & 0x1F:
+	key_last_cr = 0;
+	if (use_hist && hist_pos < hist_count)
+	  {
+	    hist_pos++;
+	    if (hist_pos == hist_count)
+	      key_replace_line(&len_cur, len_max, hist_draft);
+	    else
+	      key_replace_line(&len_cur, len_max, hist_buf[hist_pos]);
+	  }
+	continue;
+
+      case 27: /* ESC: ANSI/VT100 arrow keys (Up/Down command history) */
+	key_last_cr = 0;
+	{
+	  int c1 = getchar();
+	  int c2 = 0;
+	  if (c1 == EOF)
+	    {
+	      loseme();
+	      exit(2);
+	    }
+	  if (c1 == '[')
+	    {
+	      while ((c2 = getchar()) != EOF && !(c2 >= 0x40 && c2 <= 0x7E))
+		;
+	    }
+	  else if (c1 == 'O')
+	    {
+	      c2 = getchar();
+	    }
+	  if (c2 == EOF)
+	    {
+	      loseme();
+	      exit(2);
+	    }
+	  if (c2 == 'A' && use_hist && hist_count > 0 && hist_pos > 0)
+	    {
+	      if (hist_pos == hist_count)
+		{
+		  strncpy(hist_draft, key_buff, HIST_LINE - 1);
+		  hist_draft[HIST_LINE - 1] = '\0';
+		}
+	      hist_pos--;
+	      key_replace_line(&len_cur, len_max, hist_buf[hist_pos]);
+	    }
+	  else if (c2 == 'B' && use_hist && hist_pos < hist_count)
+	    {
+	      hist_pos++;
+	      if (hist_pos == hist_count)
+		key_replace_line(&len_cur, len_max, hist_draft);
+	      else
+		key_replace_line(&len_cur, len_max, hist_buf[hist_pos]);
+	    }
+	}
+	continue;
+
       case 'R' & 0x1F:
 	if (key_echo)
 	  {
 	    for (tmp = len_cur; tmp; tmp--)
 	      dcprnt("\b \b", stdout);
-	    bprintf("%s", key_buff);
+	    dcprnt(key_buff, stdout);
 	  }
 	continue;
 
